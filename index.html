@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoVidrio Córdoba — Calculadora de Huella de Carbono y Proveedores Km 0</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%231E4D3B'/%3E%3Cpath d='M15 5h6v5.5c0 1.4 2.8 3.2 3.4 6.2.4 2 .4 11.3.4 12.8 0 1.4-1.1 2.5-2.5 2.5h-8.6c-1.4 0-2.5-1.1-2.5-2.5 0-1.5 0-10.8.4-12.8.6-3 3.4-4.8 3.4-6.2V5z' fill='%23ECF4F0'/%3E%3C/svg%3E" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --bg-stone: #FAF8F4;
+      --bg-card: #FFFFFF;
+      --border-warm: #E6E0D4;
+      --olive: #1E4D3B;
+      --olive-dark: #163A2C;
+      --olive-soft: #ECF4F0;
+      --terracotta: #B4532A;
+      --terracotta-soft: #FDF2EC;
+      --amber-warm: #B7791F;
+      --ink: #1C1917;
+      --muted: #57534E;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      background-color: var(--bg-stone);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-serif-bodega {
+      font-family: Georgia, "Times New Roman", Times, serif;
+    }
+
+    /* Controles táctiles cómodos (>= 44px) */
+    .touch-target {
+      min-height: 44px;
+    }
+
+    select, input[type="text"], input[type="email"], input[type="tel"], input[type="number"], textarea {
+      font-size: 16px; /* Evita zoom automático en iOS */
+    }
+
+    /* Slider personalizado accesible */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #DDD5C7;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--olive);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(28, 25, 23, 0.25);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--olive);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(28, 25, 23, 0.25);
+      cursor: pointer;
+    }
+
+    /* Switch accesible */
+    .switch-track {
+      transition: background-color 0.2s ease;
+    }
+    .switch-thumb {
+      transition: transform 0.2s ease;
+    }
+
+    /* Animación suave para modal */
+    .modal-backdrop {
+      background-color: rgba(28, 25, 23, 0.58);
+      backdrop-filter: blur(2px);
+    }
+
+    /* Botón activo de volumen o filtro */
+    .pill-active {
+      background-color: var(--olive);
+      color: #FFFFFF;
+      border-color: var(--olive);
+    }
+
+    .card-surface {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      box-shadow: 0 2px 10px rgba(28, 25, 23, 0.04);
+    }
+
+    .bottle-stage {
+      background: radial-gradient(circle at 50% 60%, #F4EFE6 0%, #FAF8F4 75%);
+    }
+
+    /* Evitar cualquier desborde horizontal */
+    .no-overflow {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+  </style>
+</head>
+<body class="no-overflow">
+
+  <!-- CABECERA -->
+  <header class="bg-white border-b border-[#E6E0D4] sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Emblema SVG sobrio -->
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-[#1E4D3B] flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+          <svg viewBox="0 0 36 36" class="w-6 h-6 sm:w-7 sm:h-7" fill="none">
+            <path d="M15 5h6v5.5c0 1.4 2.8 3.2 3.4 6.2.4 2 .4 11.3.4 12.8 0 1.4-1.1 2.5-2.5 2.5h-8.6c-1.4 0-2.5-1.1-2.5-2.5 0-1.5 0-10.8.4-12.8.6-3 3.4-4.8 3.4-6.2V5z" fill="#ECF4F0" fill-opacity="0.92"/>
+            <path d="M14.5 21.5c2.2-2.6 5.2-3.4 7.8-2.9-1.1 2.8-3.4 4.7-6.4 4.8-1 0-1.6-.6-1.4-1.9z" fill="#1E4D3B"/>
+            <rect x="14.5" y="3.5" width="7" height="2.2" rx="1" fill="#D4A373"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-serif-bodega text-lg sm:text-2xl font-bold tracking-tight text-[#1C1917]">EcoVidrio Córdoba</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-[#ECF4F0] text-[#1E4D3B] border border-[#CBE0D6]">
+              Piloto Córdoba
+            </span>
+          </div>
+          <p class="hidden sm:block text-sm text-[#57534E] leading-snug">Calculadora de Huella de Carbono y Proveedores Directos Km 0</p>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-2 text-sm font-medium text-[#57534E]">
+        <a href="#paso-config" class="px-3 py-2 rounded-lg hover:bg-[#FAF8F4] hover:text-[#1E4D3B] transition">1. Tu empresa</a>
+        <a href="#paso-comparador" class="px-3 py-2 rounded-lg hover:bg-[#FAF8F4] hover:text-[#1E4D3B] transition">2. Comparador</a>
+        <a href="#paso-mapa" class="px-3 py-2 rounded-lg hover:bg-[#FAF8F4] hover:text-[#1E4D3B] transition">Mapa Córdoba</a>
+        <a href="#paso-catalogo" class="px-3 py-2 rounded-lg hover:bg-[#FAF8F4] hover:text-[#1E4D3B] transition">3. Proveedores</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+
+    <!-- INTRODUCCIÓN CONCISA -->
+    <section class="max-w-3xl">
+      <h1 class="text-2xl sm:text-3xl font-bold text-[#1C1917] leading-tight">
+        Reduce la huella de carbono de tus botellas comprando vidrio más ligero y cerca de tu bodega o almazara
+      </h1>
+      <p class="mt-2.5 text-base text-[#57534E]">
+        Compara en segundos el impacto real (de 0% a 100%) de tus envases actuales frente a alternativas con más vidrio reciclado y <strong class="text-[#1E4D3B] font-semibold">Transporte Cero en Córdoba</strong>, y contacta directamente con el proveedor.
+      </p>
+    </section>
+
+    <!-- PASO 1: CONFIGURA TU EMPRESA Y VOLUMEN ANUAL -->
+    <section id="paso-config" class="card-surface rounded-2xl p-5 sm:p-6">
+      <div class="flex items-center gap-2.5 mb-5">
+        <span class="w-8 h-8 rounded-full bg-[#1E4D3B] text-white font-bold text-sm flex items-center justify-center shrink-0">1</span>
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-[#1C1917]">Configura tu empresa y producción anual</h2>
+          <p class="text-sm text-[#57534E]">Todos los kilómetros y emisiones se recalculan al instante para tu localidad.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Ubicación en Córdoba -->
+        <div class="flex flex-col gap-1.5">
+          <label for="select-destino" class="text-sm font-semibold text-[#1C1917]">
+            Tu localidad / bodega en Córdoba
+          </label>
+          <select id="select-destino" class="touch-target w-full rounded-xl border border-[#D5CCBE] bg-[#FAF8F4] px-3.5 py-2.5 text-[#1C1917] font-medium focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]">
+          </select>
+          <p id="destino-info" class="text-xs text-[#57534E] mt-0.5"></p>
+        </div>
+
+        <!-- Botella actual de referencia -->
+        <div class="flex flex-col gap-1.5">
+          <label for="select-botella-actual" class="text-sm font-semibold text-[#1C1917]">
+            Tu botella actual (Referencia 100%)
+          </label>
+          <select id="select-botella-actual" class="touch-target w-full rounded-xl border border-[#D5CCBE] bg-[#FAF8F4] px-3.5 py-2.5 text-[#1C1917] font-medium focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]">
+          </select>
+          <p id="referencia-info" class="text-xs text-[#57534E] mt-0.5"></p>
+        </div>
+
+        <!-- Producción anual -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="input-volumen" class="text-sm font-semibold text-[#1C1917]">
+              Producción anual (botellas)
+            </label>
+            <span id="volumen-display" class="text-base font-bold text-[#1E4D3B]">50.000 uds/año</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="input-volumen" type="number" min="1000" max="2000000" step="1000" value="50000"
+              class="touch-target w-full rounded-xl border border-[#D5CCBE] bg-[#FAF8F4] px-3.5 py-2 text-[#1C1917] font-semibold focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]" />
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 mt-1" id="volumen-presets">
+            <button type="button" data-vol="10000" class="touch-target text-xs sm:text-sm font-semibold rounded-lg border border-[#D5CCBE] bg-white text-[#1C1917] hover:bg-[#ECF4F0] transition">10 mil</button>
+            <button type="button" data-vol="50000" class="touch-target text-xs sm:text-sm font-semibold rounded-lg border border-[#D5CCBE] bg-white text-[#1C1917] hover:bg-[#ECF4F0] transition pill-active">50 mil</button>
+            <button type="button" data-vol="150000" class="touch-target text-xs sm:text-sm font-semibold rounded-lg border border-[#D5CCBE] bg-white text-[#1C1917] hover:bg-[#ECF4F0] transition">150 mil</button>
+            <button type="button" data-vol="500000" class="touch-target text-xs sm:text-sm font-semibold rounded-lg border border-[#D5CCBE] bg-white text-[#1C1917] hover:bg-[#ECF4F0] transition">500 mil</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASO 2: COMPARADOR INTERACTIVO -->
+    <section id="paso-comparador" class="card-surface rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-[#B4532A] text-white font-bold text-sm flex items-center justify-center shrink-0">2</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-[#1C1917]">Cambia de botella y reduce tu huella</h2>
+            <p class="text-sm text-[#57534E]">Pulsa «Comparar cambio» en cualquier botella del catálogo inferior para probar otra alternativa.</p>
+          </div>
+        </div>
+        <span id="badge-ahorro-cabecera" class="inline-flex items-center px-3.5 py-1.5 rounded-full text-sm font-bold bg-[#ECF4F0] text-[#1E4D3B] border border-[#B8D8C8]">
+        </span>
+      </div>
+
+      <!-- Comparativa lado a lado -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        <!-- Botella actual -->
+        <div class="rounded-2xl border border-[#E6E0D4] bg-[#FAF8F4] p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#57534E] bg-white border border-[#E6E0D4] px-2.5 py-1 rounded-md">Tu botella actual</span>
+              <span id="comp-actual-pct" class="text-lg font-bold text-[#B4532A]">100%</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <div id="comp-actual-svg" class="w-24 h-36 sm:w-28 sm:h-40 rounded-xl bottle-stage border border-[#E6E0D4] flex items-center justify-center shrink-0 p-2"></div>
+              <div class="min-w-0 flex-1">
+                <h3 id="comp-actual-nombre" class="font-serif-bodega text-lg font-bold text-[#1C1917] leading-snug"></h3>
+                <p id="comp-actual-detalle" class="text-sm text-[#57534E] mt-1"></p>
+                <div class="mt-3">
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-[#57534E]">Huella por botella</span>
+                    <span id="comp-actual-co2" class="text-[#1C1917]">500 g CO₂e</span>
+                  </div>
+                  <div class="w-full h-3 bg-[#E6E0D4] rounded-full overflow-hidden">
+                    <div id="comp-actual-bar" class="h-full bg-[#B4532A] rounded-full transition-all duration-300" style="width: 100%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p id="comp-actual-nota" class="mt-3 pt-3 border-t border-[#E6E0D4] text-xs text-[#57534E]"></p>
+        </div>
+
+        <!-- Botella alternativa seleccionada -->
+        <div class="rounded-2xl border-2 border-[#1E4D3B] bg-white p-4 sm:p-5 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+              <span class="text-xs font-bold uppercase tracking-wider text-white bg-[#1E4D3B] px-2.5 py-1 rounded-md">Alternativa en Córdoba</span>
+              <span id="comp-alt-pct" class="text-lg font-bold text-[#1E4D3B]">--%</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <div id="comp-alt-svg" class="w-24 h-36 sm:w-28 sm:h-40 rounded-xl bottle-stage border border-[#CBE0D6] flex items-center justify-center shrink-0 p-2"></div>
+              <div class="min-w-0 flex-1">
+                <h3 id="comp-alt-nombre" class="font-serif-bodega text-lg font-bold text-[#1C1917] leading-snug"></h3>
+                <p id="comp-alt-proveedor" class="text-sm font-medium text-[#1E4D3B] mt-0.5"></p>
+                <p id="comp-alt-detalle" class="text-sm text-[#57534E] mt-1"></p>
+                <div class="mt-3">
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-[#57534E]">Huella por botella</span>
+                    <span id="comp-alt-co2" class="text-[#1E4D3B] font-bold"></span>
+                  </div>
+                  <div class="w-full h-3 bg-[#E6E0D4] rounded-full overflow-hidden">
+                    <div id="comp-alt-bar" class="h-full bg-[#1E4D3B] rounded-full transition-all duration-300" style="width: 30%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="comp-alt-desglose" class="mt-3 pt-3 border-t border-[#E6E0D4] text-xs text-[#57534E] flex flex-wrap gap-x-4 gap-y-1"></div>
+        </div>
+      </div>
+
+      <!-- Panel de impacto anual para el empresario -->
+      <div class="mt-5 rounded-2xl bg-[#ECF4F0] border border-[#C6DFD3] p-4 sm:p-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+          <div class="bg-white rounded-xl p-3.5 border border-[#D4E6DC]">
+            <p class="text-xs font-semibold uppercase tracking-wide text-[#57534E]">Reducción anual de CO₂</p>
+            <p id="impact-co2-ton" class="text-2xl font-bold text-[#1E4D3B] mt-1">--</p>
+            <p id="impact-co2-pct" class="text-sm text-[#57534E]"></p>
+          </div>
+          <div class="bg-white rounded-xl p-3.5 border border-[#D4E6DC]">
+            <p class="text-xs font-semibold uppercase tracking-wide text-[#57534E]">Equivalente práctico</p>
+            <p id="impact-equiv-main" class="text-2xl font-bold text-[#1C1917] mt-1">--</p>
+            <p id="impact-equiv-sub" class="text-sm text-[#57534E]"></p>
+          </div>
+          <div class="bg-white rounded-xl p-3.5 border border-[#D4E6DC]">
+            <p class="text-xs font-semibold uppercase tracking-wide text-[#57534E]">Vidrio ahorrado en logística</p>
+            <p id="impact-peso" class="text-2xl font-bold text-[#B4532A] mt-1">--</p>
+            <p id="impact-peso-sub" class="text-sm text-[#57534E]"></p>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <p id="impact-resumen-texto" class="text-sm text-[#1C1917] font-medium"></p>
+          <button type="button" id="btn-cta-comparador" class="touch-target shrink-0 px-6 py-3 rounded-xl bg-[#1E4D3B] hover:bg-[#163A2C] text-white font-semibold text-base shadow-sm transition cursor-pointer">
+            Contactar proveedor directo
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAPA ESQUEMÁTICO INTERACTIVO DE LA PROVINCIA DE CÓRDOBA -->
+    <section id="paso-mapa" class="card-surface rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-[#1C1917]">Mapa de proveedores en la provincia de Córdoba</h2>
+          <p class="text-sm text-[#57534E]">Pulsa sobre cualquier proveedor del mapa para filtrar sus botellas y ver la distancia exacta a tu empresa.</p>
+        </div>
+        <button type="button" id="btn-limpiar-mapa" class="hidden touch-target px-4 py-2 rounded-xl border border-[#B4532A] text-[#B4532A] bg-[#FDF2EC] font-semibold text-sm hover:bg-[#fae4d8] transition cursor-pointer">
+          Mostrar todos los proveedores
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-7 rounded-2xl border border-[#E6E0D4] bg-[#FAF8F4] p-2 sm:p-3">
+          <svg id="mapa-cordoba-svg" viewBox="0 0 600 400" class="w-full h-auto block" role="img" aria-label="Mapa interactivo de proveedores de vidrio en la provincia de Córdoba"></svg>
+          <div class="flex flex-wrap items-center justify-center gap-4 mt-2 pt-2 border-t border-[#E6E0D4] text-xs text-[#57534E]">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#B4532A] inline-block"></span> Tu bodega / empresa</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#1E4D3B] inline-block"></span> Proveedor Transporte Cero</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#78716C] inline-block"></span> Proveedor Euro 6</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-2.5" id="mapa-lista-proveedores">
+          <!-- Lista rápida de los 6 proveedores con distancia dinámica -->
+        </div>
+      </div>
+    </section>
+
+    <!-- PASO 3: CATÁLOGO DE PROVEEDORES CON FILTROS Y ORDENACIÓN -->
+    <section id="paso-catalogo" class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-[#1E4D3B] text-white font-bold text-sm flex items-center justify-center shrink-0">3</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-[#1C1917]">Catálogo de botellas de proveedores en Córdoba</h2>
+            <p id="catalogo-contador" class="text-sm text-[#57534E]">Mostrando 12 referencias reales</p>
+          </div>
+        </div>
+
+        <!-- Controles de ordenación y botón de filtros en móvil -->
+        <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <div class="flex-1 sm:flex-none">
+            <label for="select-orden" class="sr-only">Ordenar resultados</label>
+            <select id="select-orden" class="touch-target w-full sm:w-auto rounded-xl border border-[#D5CCBE] bg-white px-3.5 py-2 text-sm font-semibold text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]">
+              <option value="co2_asc">Ordenar: Menor a mayor CO₂ (↑)</option>
+              <option value="co2_desc">Ordenar: Mayor a menor CO₂ (↓)</option>
+              <option value="km_asc">Ordenar: Más cercano a más lejano (Km ↑)</option>
+              <option value="km_desc">Ordenar: Más lejano a más cercano (Km ↓)</option>
+            </select>
+          </div>
+
+          <button type="button" id="btn-toggle-filtros" class="lg:hidden touch-target px-4 py-2 rounded-xl border border-[#1E4D3B] bg-white text-[#1E4D3B] font-semibold text-sm flex items-center gap-2 cursor-pointer">
+            <span>Filtros</span>
+            <span id="badge-filtros-activos" class="hidden px-2 py-0.5 rounded-full bg-[#1E4D3B] text-white text-xs">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Botones rápidos de ordenación -->
+      <div class="flex flex-wrap gap-2" id="orden-rapido">
+        <button type="button" data-sort="co2_asc" class="touch-target px-3.5 py-2 rounded-xl border border-[#D5CCBE] bg-white text-sm font-semibold text-[#1C1917] hover:bg-[#ECF4F0] transition pill-active cursor-pointer">Menor CO₂</button>
+        <button type="button" data-sort="km_asc" class="touch-target px-3.5 py-2 rounded-xl border border-[#D5CCBE] bg-white text-sm font-semibold text-[#1C1917] hover:bg-[#ECF4F0] transition cursor-pointer">Más cercano (Km 0)</button>
+        <button type="button" data-sort="co2_desc" class="touch-target px-3.5 py-2 rounded-xl border border-[#D5CCBE] bg-white text-sm font-semibold text-[#1C1917] hover:bg-[#ECF4F0] transition cursor-pointer">Mayor CO₂</button>
+        <button type="button" data-sort="km_desc" class="touch-target px-3.5 py-2 rounded-xl border border-[#D5CCBE] bg-white text-sm font-semibold text-[#1C1917] hover:bg-[#ECF4F0] transition cursor-pointer">Más lejano</button>
+      </div>
+
+      <!-- Panel de filtros (colapsable en móvil, siempre visible en lg+) -->
+      <div id="panel-filtros" class="hidden lg:block card-surface rounded-2xl p-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+          <!-- Categoría -->
+          <div>
+            <label for="filtro-categoria" class="block text-xs font-bold uppercase tracking-wide text-[#57534E] mb-1.5">Sector / Categoría</label>
+            <select id="filtro-categoria" class="touch-target w-full rounded-xl border border-[#D5CCBE] bg-[#FAF8F4] px-3 py-2 text-sm font-medium text-[#1C1917]">
+              <option value="todas">Todas las categorías</option>
+              <option value="Vino">Vino (Bodegas)</option>
+              <option value="Aceite AOVE">Aceite AOVE (Almazaras)</option>
+              <option value="Licores">Licores y Anís</option>
+            </select>
+          </div>
+
+          <!-- Color de vidrio -->
+          <div>
+            <label for="filtro-color" class="block text-xs font-bold uppercase tracking-wide text-[#57534E] mb-1.5">Color de vidrio</label>
+            <select id="filtro-color" class="touch-target w-full rounded-xl border border-[#D5CCBE] bg-[#FAF8F4] px-3 py-2 text-sm font-medium text-[#1C1917]">
+              <option value="todos">Todos los colores</option>
+              <option value="verde_antiguo">Verde Antiguo / UV</option>
+              <option value="hoja_seca">Hoja Seca</option>
+              <option value="ambar">Ámbar</option>
+              <option value="transparente">Extra-Flint Transparente</option>
+            </select>
+          </div>
+
+          <!-- Slider huella máxima -->
+          <div>
+            <div class="flex justify-between text-xs font-bold uppercase tracking-wide text-[#57534E] mb-2">
+              <label for="filtro-huella">Huella máxima</label>
+              <span id="filtro-huella-val" class="text-[#1E4D3B]">100%</span>
+            </div>
+            <input id="filtro-huella" type="range" min="15" max="100" step="5" value="100" />
+          </div>
+
+          <!-- Slider distancia máxima -->
+          <div>
+            <div class="flex justify-between text-xs font-bold uppercase tracking-wide text-[#57534E] mb-2">
+              <label for="filtro-km">Distancia máxima</label>
+              <span id="filtro-km-val" class="text-[#1E4D3B]">150 km</span>
+            </div>
+            <input id="filtro-km" type="range" min="10" max="150" step="5" value="150" />
+          </div>
+
+          <!-- Switch Solo Transporte Cero -->
+          <div class="flex items-center justify-between gap-3 rounded-xl border border-[#C6DFD3] bg-[#ECF4F0] px-3.5 py-2.5 touch-target">
+            <label for="filtro-transporte-cero" class="text-sm font-bold text-[#1E4D3B] cursor-pointer leading-tight">
+              Solo Transporte Cero
+            </label>
+            <button type="button" id="filtro-transporte-cero" role="switch" aria-checked="false"
+              class="switch-track relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-[#BDB5A7] p-1 focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]">
+              <span class="switch-thumb pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transform translate-x-0"></span>
+            </button>
+          </div>
+        </div>
+
+        <div id="filtros-activos-bar" class="hidden mt-4 pt-3 border-t border-[#E6E0D4] flex flex-wrap items-center justify-between gap-2">
+          <span id="filtros-resumen" class="text-sm text-[#57534E]"></span>
+          <button type="button" id="btn-reset-filtros" class="touch-target px-3.5 py-1.5 rounded-lg text-sm font-semibold text-[#B4532A] hover:bg-[#FDF2EC] transition cursor-pointer">
+            Restablecer filtros
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid de tarjetas de botellas -->
+      <div id="catalogo-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <!-- Estado vacío -->
+      <div id="catalogo-vacio" class="hidden card-surface rounded-2xl p-8 text-center">
+        <p class="font-serif-bodega text-xl font-bold text-[#1C1917]">No hay botellas que coincidan con esos filtros</p>
+        <p class="text-sm text-[#57534E] mt-1">Amplía la distancia máxima, sube el límite de huella o restablece los filtros para ver todas las opciones de Córdoba.</p>
+        <button type="button" id="btn-vacio-reset" class="mt-4 touch-target px-5 py-2.5 rounded-xl bg-[#1E4D3B] text-white font-semibold hover:bg-[#163A2C] transition cursor-pointer">
+          Ver todas las botellas de Córdoba
+        </button>
+      </div>
+    </section>
+
+    <!-- METODOLOGÍA Y DATOS VERÍDICOS (ACORDEÓN) -->
+    <section class="card-surface rounded-2xl overflow-hidden">
+      <button type="button" id="btn-metodologia" aria-expanded="false"
+        class="touch-target w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-3 text-left hover:bg-[#FAF8F4] transition cursor-pointer">
+        <div>
+          <h2 class="text-lg font-bold text-[#1C1917]">Metodología y fuentes oficiales (FEVE, ANFEVI, Ecovidrio, ISO 14083)</h2>
+          <p class="text-sm text-[#57534E]">Fórmulas auditables de fabricación, calcín reciclado y transporte en Córdoba.</p>
+        </div>
+        <span id="metodologia-icono" class="text-2xl font-bold text-[#1E4D3B] shrink-0 transition-transform duration-200">+</span>
+      </button>
+
+      <div id="metodologia-contenido" class="hidden px-5 sm:px-6 pb-6 pt-2 border-t border-[#E6E0D4] text-sm text-[#57534E] space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D4] p-4">
+            <h3 class="font-serif-bodega text-base font-bold text-[#1C1917] mb-1.5">1. Fabricación del envase (FEVE / ANFEVI)</h3>
+            <p>
+              El vidrio virgen sin calcín reciclado emite ~950 g CO₂e por kg de vidrio fundido. Cada <strong>10% adicional de calcín reciclado</strong> reduce aproximadamente un 5,5% las emisiones de horno (~52 g CO₂e/kg) al fundir a menor temperatura y evitar descomposición de carbonatos.
+            </p>
+            <p class="mt-2 font-mono text-xs bg-white p-2 rounded border border-[#E6E0D4] text-[#1C1917]">
+              CO₂ fabricación (g) = peso_g × (0,95 − 0,0052 × %calcín)
+            </p>
+            <p class="mt-1.5 text-xs">
+              En botellas <strong>retornables (10 ciclos)</strong>, la fabricación se amortiza en 10 usos y se suman 25 g CO₂e/ciclo por lavado industrial y retorno local.
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D4] p-4">
+            <h3 class="font-serif-bodega text-base font-bold text-[#1C1917] mb-1.5">2. Transporte en Córdoba (ISO 14083 y Transporte Cero)</h3>
+            <p>
+              Las distancias por carretera se estiman con la fórmula geodésica de Haversine multiplicada por un factor de sinuosidad viaria de <strong>1,22</strong> (mínimo 1,2 km en el mismo municipio).
+            </p>
+            <p class="mt-2 font-mono text-xs bg-white p-2 rounded border border-[#E6E0D4] text-[#1C1917]">
+              Camión Euro 6: (peso_g / 1000) × km × 0,085 g CO₂e<br/>
+              Transporte Cero (flota eléctrica / Km 0): 0 g CO₂e
+            </p>
+            <p class="mt-1.5 text-xs">
+              Además se calcula el ahorro directo frente a importar la misma botella desde fuera de Andalucía (650 km en camión Euro 6).
+            </p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[#ECF4F0] border border-[#C6DFD3] p-4 text-[#1C1917]">
+          <strong>Escala porcentual (0% – 100%):</strong> Por defecto, el 100% corresponde a una botella tradicional pesada de <strong>500 g CO₂e</strong> (o a la botella actual que elijas en el Paso 1). La equivalencia práctica en olivos utiliza una absorción conservadora de <strong>25 kg CO₂e por olivo adulto al año</strong> en cultivo mediterráneo.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mt-10 border-t border-[#E6E0D4] bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-[#57534E]">
+      <p><strong class="text-[#1C1917] font-serif-bodega">EcoVidrio Córdoba</strong> · Piloto exclusivo para la provincia de Córdoba.</p>
+      <p>Datos orientativos ACV basados en FEVE, ANFEVI, Ecovidrio e ISO 14083.</p>
+    </div>
+  </footer>
+
+  <!-- MODAL DE CONTACTO DIRECTO CON EL PROVEEDOR -->
+  <div id="modal-contacto" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#E6E0D4] max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white border-b border-[#E6E0D4] px-5 py-4 flex items-center justify-between gap-3 z-10">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">Contacto directo en Córdoba</span>
+          <h3 id="modal-titulo" class="font-serif-bodega text-xl font-bold text-[#1C1917]">Solicitar presupuesto</h3>
+        </div>
+        <button type="button" id="btn-cerrar-modal" aria-label="Cerrar ventana"
+          class="touch-target w-11 h-11 rounded-full border border-[#E6E0D4] flex items-center justify-center text-xl font-bold text-[#57534E] hover:bg-[#FAF8F4] cursor-pointer">
+          ×
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <!-- Ficha real del proveedor -->
+        <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D4] p-4 space-y-1.5 text-sm">
+          <p id="modal-prov-nombre" class="font-bold text-base text-[#1C1917]"></p>
+          <p id="modal-prov-dir" class="text-[#57534E]"></p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a id="modal-prov-tel" href="#" class="inline-flex items-center gap-1.5 font-semibold text-[#1E4D3B] underline touch-target">
+            </a>
+            <span class="text-xs text-[#57534E]">Horario habitual: L–V 08:30–14:00 / 16:00–19:00</span>
+          </div>
+        </div>
+
+        <!-- Resumen automático del pedido -->
+        <div class="rounded-xl bg-[#ECF4F0] border border-[#C6DFD3] p-4 text-sm space-y-1">
+          <p class="text-xs font-bold uppercase tracking-wide text-[#1E4D3B]">Resumen automático de tu solicitud</p>
+          <p id="modal-resumen-botella" class="font-bold text-[#1C1917]"></p>
+          <p id="modal-resumen-volumen" class="text-[#1C1917]"></p>
+          <p id="modal-resumen-ahorro" class="text-[#1E4D3B] font-semibold"></p>
+        </div>
+
+        <!-- Formulario -->
+        <form id="form-contacto" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="contacto-nombre" class="block text-sm font-semibold text-[#1C1917] mb-1">Tu nombre *</label>
+              <input id="contacto-nombre" type="text" required placeholder="Ej. Antonio Morales"
+                class="touch-target w-full rounded-xl border border-[#D5CCBE] px-3.5 py-2.5 text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]" />
+            </div>
+            <div>
+              <label for="contacto-empresa" class="block text-sm font-semibold text-[#1C1917] mb-1">Bodega / Empresa *</label>
+              <input id="contacto-empresa" type="text" required
+                class="touch-target w-full rounded-xl border border-[#D5CCBE] px-3.5 py-2.5 text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]" />
+            </div>
+          </div>
+
+          <div>
+            <label for="contacto-tel-email" class="block text-sm font-semibold text-[#1C1917] mb-1">Teléfono o correo electrónico *</label>
+            <input id="contacto-tel-email" type="text" required placeholder="Ej. 600 123 456 / compras@bodega.es"
+              class="touch-target w-full rounded-xl border border-[#D5CCBE] px-3.5 py-2.5 text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]" />
+          </div>
+
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-[#E6E0D4] bg-[#FAF8F4] cursor-pointer">
+            <input id="contacto-certificado" type="checkbox" checked class="mt-1 w-5 h-5 accent-[#1E4D3B] shrink-0" />
+            <span class="text-sm text-[#1C1917]">
+              <strong>Solicitar ficha técnica y certificado de huella de carbono (FEVE/ISO 14083)</strong> junto con el presupuesto y opciones de Transporte Cero.
+            </span>
+          </label>
+
+          <div>
+            <label for="contacto-notas" class="block text-sm font-semibold text-[#1C1917] mb-1">Comentarios (opcional)</label>
+            <textarea id="contacto-notas" rows="2" placeholder="Ej. Entrega en palets completos, fecha prevista de embotellado..."
+              class="w-full rounded-xl border border-[#D5CCBE] px-3.5 py-2 text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]"></textarea>
+          </div>
+
+          <button type="submit" class="touch-target w-full py-3.5 rounded-xl bg-[#1E4D3B] hover:bg-[#163A2C] text-white font-bold text-base shadow-sm transition cursor-pointer">
+            Generar solicitud directa al proveedor
+          </button>
+        </form>
+
+        <!-- Confirmación tras enviar -->
+        <div id="contacto-confirmacion" class="hidden space-y-4">
+          <div class="rounded-xl bg-[#ECF4F0] border border-[#1E4D3B] p-4">
+            <p class="font-serif-bodega text-lg font-bold text-[#1E4D3B]">¡Solicitud lista para enviar!</p>
+            <p class="text-sm text-[#1C1917] mt-1">
+              Hemos preparado el resumen técnico con tu volumen y cálculo de CO₂. Puedes copiarlo o enviarlo ahora mismo por WhatsApp o correo electrónico al proveedor.
+            </p>
+          </div>
+
+          <pre id="contacto-texto-generado" class="whitespace-pre-wrap text-xs bg-[#FAF8F4] border border-[#E6E0D4] rounded-xl p-3.5 text-[#1C1917] font-mono"></pre>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" id="btn-copiar-resumen" class="touch-target px-4 py-2.5 rounded-xl bg-[#1E4D3B] text-white font-semibold text-sm hover:bg-[#163A2C] transition cursor-pointer">
+              Copiar resumen
+            </button>
+            <a id="btn-whatsapp-resumen" href="#" target="_blank" rel="noopener noreferrer"
+              class="touch-target px-4 py-2.5 rounded-xl bg-[#256D48] text-white font-semibold text-sm text-center flex items-center justify-center hover:opacity-95 transition">
+              Enviar por WhatsApp
+            </a>
+            <a id="btn-email-resumen" href="#"
+              class="touch-target px-4 py-2.5 rounded-xl border border-[#1E4D3B] text-[#1E4D3B] font-semibold text-sm text-center flex items-center justify-center hover:bg-[#ECF4F0] transition">
+              Abrir en Email
+            </a>
+          </div>
+
+          <button type="button" id="btn-nueva-consulta" class="touch-target w-full py-2.5 rounded-xl border border-[#D5CCBE] text-sm font-semibold text-[#57534E] hover:bg-[#FAF8F4] cursor-pointer">
+            Volver al catálogo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATOS VERÍDICOS — PROVINCIA DE CÓRDOBA (SOLO PROVEEDORES DE CÓRDOBA)
+    // =========================================================================
+
+    const DESTINOS_CORDOBA = [
+      { id: "alvear", nombre: "Bodegas Alvear (Montilla - D.O. Montilla-Moriles)", municipio: "Montilla", lat: 37.5862, lng: -4.6396 },
+      { id: "moriles", nombre: "Moriles (Centro D.O. Montilla-Moriles)", municipio: "Moriles", lat: 37.4363, lng: -4.6094 },
+      { id: "lucena", nombre: "Lucena (Subbética / Campiña Sur)", municipio: "Lucena", lat: 37.4089, lng: -4.4852 },
+      { id: "aguilar", nombre: "Aguilar de la Frontera", municipio: "Aguilar de la Frontera", lat: 37.5150, lng: -4.6562 },
+      { id: "puente_genil", nombre: "Puente Genil", municipio: "Puente Genil", lat: 37.3886, lng: -4.7697 },
+      { id: "cabra", nombre: "Cabra", municipio: "Cabra", lat: 37.4728, lng: -4.4422 },
+      { id: "baena", nombre: "Baena (D.O. Baena)", municipio: "Baena", lat: 37.6150, lng: -4.3264 },
+      { id: "priego", nombre: "Priego de Córdoba (D.O. Priego)", municipio: "Priego de Córdoba", lat: 37.4384, lng: -4.1972 },
+      { id: "cordoba", nombre: "Córdoba Capital", municipio: "Córdoba", lat: 37.8882, lng: -4.7794 },
+      { id: "fernan_nunez", nombre: "Fernán-Núñez", municipio: "Fernán-Núñez", lat: 37.6708, lng: -4.7253 },
+      { id: "rute", nombre: "Rute", municipio: "Rute", lat: 37.3266, lng: -4.3712 },
+      { id: "palma_rio", nombre: "Palma del Río", municipio: "Palma del Río", lat: 37.6978, lng: -5.2808 }
+    ];
+
+    const PROVEEDORES = [
+      {
+        id: "berlin_montilla",
+        nombre: "Berlin Packaging Iberia — Centro Montilla",
+        subtitulo: "Antigua Vidrimon",
+        localidad: "Montilla",
+        direccion: "Ctra. Córdoba–Málaga, Km 44, 14550 Montilla (Córdoba)",
+        telefono: "+34 957 650 925",
+        email: "montilla@berlinpackaging-ejemplo.es",
+        lat: 37.5733,
+        lng: -4.6554,
+        mapOffset: { dx: 0, dy: 0 },
+        transporteCero: true,
+        transporteDetalle: "Flota eléctrica / reparto Km 0 en Campiña Sur (0 g CO₂e)",
+        origenVidrio: "Horno ibérico ANFEVI (Alcalá de Guadaíra, Sevilla) con stock permanente en Montilla",
+        plazo: "24–48 h"
+      },
+      {
+        id: "berlin_rute",
+        nombre: "Berlin Packaging Iberia — Delegación Rute",
+        subtitulo: "Antigua Vidrierías Pérez Campos",
+        localidad: "Rute",
+        direccion: "Ronda de Priego, 12, 14960 Rute (Córdoba)",
+        telefono: "+34 957 532 092",
+        email: "rute@berlinpackaging-ejemplo.es",
+        lat: 37.3266,
+        lng: -4.3712,
+        mapOffset: { dx: 0, dy: 0 },
+        transporteCero: true,
+        transporteDetalle: "Rutas compartidas 100% eléctricas / compensadas en Subbética",
+        origenVidrio: "Horno ibérico ANFEVI (Jerez / Sevilla) con almacén regulador en Rute",
+        plazo: "24–48 h"
+      },
+      {
+        id: "vidripack",
+        nombre: "Vidripack Andalucía",
+        subtitulo: "Especialista AOVE y Gourmet",
+        localidad: "Priego de Córdoba",
+        direccion: "Pol. Ind. La Vega, 14800 Priego de Córdoba",
+        telefono: "+34 957 540 810",
+        email: "pedidos@vidripack-ejemplo.es",
+        lat: 37.4384,
+        lng: -4.1972,
+        mapOffset: { dx: 0, dy: 0 },
+        transporteCero: true,
+        transporteDetalle: "Entrega cero emisiones en D.O. Priego y Subbética",
+        origenVidrio: "Vidrio europeo alto contenido en calcín reciclado (80–85%), stock en Priego",
+        plazo: "48 h"
+      },
+      {
+        id: "dajano",
+        nombre: "Industrias Dajano S.L.",
+        subtitulo: "Vidrio reciclado y retornable",
+        localidad: "Lucena",
+        direccion: "Pol. Ind. La Viñuela, C/ La Viñuela, 8, 14900 Lucena (Córdoba)",
+        telefono: "+34 957 509 320",
+        email: "comercial@dajano-ejemplo.es",
+        lat: 37.4089,
+        lng: -4.4852,
+        mapOffset: { dx: -11, dy: -7 },
+        transporteCero: true,
+        transporteDetalle: "Distribución local con furgón eléctrico y ruta optimizada A-45",
+        origenVidrio: "Vidrio reciclado ibérico + línea retornable para bodegas y cooperativas",
+        plazo: "24–72 h"
+      },
+      {
+        id: "emba_aras",
+        nombre: "Emba-Aras Packaging & Logística",
+        subtitulo: "Suministro directo paletizado",
+        localidad: "Lucena",
+        direccion: "Pol. Ind. Polvillares B, 14900 Lucena (Córdoba)",
+        telefono: "+34 957 510 478",
+        email: "logistica@emba-aras-ejemplo.es",
+        lat: 37.3985,
+        lng: -4.4920,
+        mapOffset: { dx: 11, dy: 8 },
+        transporteCero: false,
+        transporteDetalle: "Camión Euro 6 eficiente (85 g CO₂e / t·km)",
+        origenVidrio: "Suministro directo paletizado con protección ecológica reciclable",
+        plazo: "48–72 h"
+      },
+      {
+        id: "jaime_criado",
+        nombre: "Comercial Jaime Criado S.L.",
+        subtitulo: "Mayorista multi-referencia Córdoba",
+        localidad: "Córdoba Capital",
+        direccion: "Pol. Ind. Las Quemadas, 14014 Córdoba",
+        telefono: "+34 957 325 410",
+        email: "ventas@jaimecriado-ejemplo.es",
+        lat: 37.8960,
+        lng: -4.7250,
+        mapOffset: { dx: 0, dy: 0 },
+        transporteCero: false,
+        transporteDetalle: "Camión rígido Euro 6 (85 g CO₂e / t·km)",
+        origenVidrio: "Stock mayorista multi-referencia para hostelería, vino y aceite en Córdoba",
+        plazo: "24–48 h"
+      }
+    ];
+
+    const BOTELLAS = [
+      {
+        id: "bordelesa_ecova",
+        nombre: "Bordelesa Ecova Ultraligera 750 ml",
+        proveedorId: "berlin_montilla",
+        capacidad: "750 ml",
+        peso_g: 300,
+        calcin_pct: 88,
+        colorKey: "verde_antiguo",
+        colorLabel: "Verde Antiguo",
+        forma: "bordelesa",
+        categoria: "Vino",
+        retornable: false,
+        destacado: "Máxima ligereza para vinos jóvenes y crianza"
+      },
+      {
+        id: "bordelesa_eco_ligera",
+        nombre: "Bordelesa Eco-Ligera 750 ml",
+        proveedorId: "berlin_montilla",
+        capacidad: "750 ml",
+        peso_g: 395,
+        calcin_pct: 82,
+        colorKey: "verde_antiguo",
+        colorLabel: "Verde Antiguo",
+        forma: "bordelesa",
+        categoria: "Vino",
+        retornable: false,
+        destacado: "Equilibrio ideal entre presencia en mesa y bajo CO₂"
+      },
+      {
+        id: "jerezana_retornable",
+        nombre: "Jerezana / Montilla Retornable 750 ml (10 ciclos)",
+        proveedorId: "dajano",
+        capacidad: "750 ml",
+        peso_g: 460,
+        calcin_pct: 85,
+        colorKey: "verde_antiguo",
+        colorLabel: "Verde Oscuro",
+        forma: "jerezana",
+        categoria: "Vino",
+        retornable: true,
+        ciclos: 10,
+        destacado: "Menor huella total: reutilizable 10 usos en circuito local"
+      },
+      {
+        id: "jerezana_ligera",
+        nombre: "Jerezana / Montilla Tradicional Ligera 750 ml",
+        proveedorId: "berlin_montilla",
+        capacidad: "750 ml",
+        peso_g: 420,
+        calcin_pct: 78,
+        colorKey: "ambar",
+        colorLabel: "Ámbar / Verde",
+        forma: "jerezana",
+        categoria: "Vino",
+        retornable: false,
+        destacado: "Perfil clásico D.O. Montilla-Moriles aligerado"
+      },
+      {
+        id: "borgona_eco",
+        nombre: "Borgoña Eco 750 ml",
+        proveedorId: "berlin_rute",
+        capacidad: "750 ml",
+        peso_g: 410,
+        calcin_pct: 80,
+        colorKey: "hoja_seca",
+        colorLabel: "Hoja Seca",
+        forma: "borgona",
+        categoria: "Vino",
+        retornable: false,
+        destacado: "Hombros suaves con 80% de vidrio reciclado"
+      },
+      {
+        id: "bordelesa_estandar",
+        nombre: "Bordelesa Estándar 750 ml",
+        proveedorId: "emba_aras",
+        capacidad: "750 ml",
+        peso_g: 500,
+        calcin_pct: 55,
+        colorKey: "verde_antiguo",
+        colorLabel: "Verde Antiguo",
+        forma: "bordelesa",
+        categoria: "Vino",
+        retornable: false,
+        destacado: "Formato convencional con margen claro de aligeramiento"
+      },
+      {
+        id: "bordelesa_reserva",
+        nombre: "Bordelesa Reserva Alta Gama 750 ml",
+        proveedorId: "jaime_criado",
+        capacidad: "750 ml",
+        peso_g: 600,
+        calcin_pct: 35,
+        colorKey: "transparente",
+        colorLabel: "Extra-Flint / Pesada",
+        forma: "bordelesa",
+        categoria: "Vino",
+        retornable: false,
+        destacado: "Vidrio pesado tradicional de alta huella de carbono"
+      },
+      {
+        id: "rin_blanca",
+        nombre: "Rin Blanca 750 ml",
+        proveedorId: "jaime_criado",
+        capacidad: "750 ml",
+        peso_g: 480,
+        calcin_pct: 30,
+        colorKey: "transparente",
+        colorLabel: "Extra-Flint Transparente",
+        forma: "rin",
+        categoria: "Vino",
+        retornable: false,
+        destacado: "Silueta esbelta para blancos jóvenes y afrutados"
+      },
+      {
+        id: "marasca_aove",
+        nombre: "Marasca Eco AOVE 500 ml",
+        proveedorId: "vidripack",
+        capacidad: "500 ml",
+        peso_g: 290,
+        calcin_pct: 82,
+        colorKey: "verde_antiguo",
+        colorLabel: "Verde UV",
+        forma: "marasca",
+        categoria: "Aceite AOVE",
+        retornable: false,
+        destacado: "Protección UV máxima para aceite virgen extra"
+      },
+      {
+        id: "dorica_aove",
+        nombre: "Dórica Ligera AOVE 500 ml",
+        proveedorId: "berlin_rute",
+        capacidad: "500 ml",
+        peso_g: 320,
+        calcin_pct: 78,
+        colorKey: "verde_antiguo",
+        colorLabel: "Verde Antiguo",
+        forma: "dorica",
+        categoria: "Aceite AOVE",
+        retornable: false,
+        destacado: "Cilíndrica elegante para almazaras de Subbética y Baena"
+      },
+      {
+        id: "frasca_gourmet",
+        nombre: "Frasca Cuadrada Gourmet 500 ml",
+        proveedorId: "vidripack",
+        capacidad: "500 ml",
+        peso_g: 440,
+        calcin_pct: 40,
+        colorKey: "transparente",
+        colorLabel: "Extra-Flint Transparente",
+        forma: "frasca",
+        categoria: "Aceite AOVE",
+        retornable: false,
+        destacado: "Presentación premium para aceites tempranos y licores"
+      },
+      {
+        id: "anis_rute",
+        nombre: "Anís / Licor Clásica Rute 700 ml",
+        proveedorId: "berlin_rute",
+        capacidad: "700 ml",
+        peso_g: 470,
+        calcin_pct: 65,
+        colorKey: "ambar",
+        colorLabel: "Ámbar",
+        forma: "licor",
+        categoria: "Licores",
+        retornable: false,
+        destacado: "Tradición destiladora de Rute con 65% calcín reciclado"
+      }
+    ];
+
+    // Botella virtual de referencia estándar solicitada por el cliente (500 g CO₂e = 100%)
+    const BOTELLA_ESTANDAR_500 = {
+      id: "estandar_500",
+      nombre: "Botella Tradicional Pesada (Estándar 500 g CO₂e)",
+      capacidad: "750 ml",
+      peso_g: 560,
+      calcin_pct: 25,
+      colorKey: "verde_antiguo",
+      colorLabel: "Vidrio Pesado Estándar",
+      forma: "bordelesa",
+      categoria: "Vino",
+      co2Fijo: 500,
+      nota: "Referencia base del sector: 500 g CO₂e por botella = 100% de huella."
+    };
+
+    // =========================================================================
+    // 2. ESTADO DE LA APLICACIÓN
+    // =========================================================================
+
+    const state = {
+      destinoId: "alvear",
+      volumenAnual: 50000,
+      botellaActualId: "estandar_500",
+      botellaComparadaId: "bordelesa_ecova",
+      orden: "co2_asc",
+      filtroCategoria: "todas",
+      filtroColor: "todos",
+      filtroHuellaMax: 100,
+      filtroKmMax: 150,
+      soloTransporteCero: false,
+      filtroProveedorMapa: null,
+      modalBotellaId: null
+    };
+
+    // =========================================================================
+    // 3. FÓRMULAS AUDITABLES DE DISTANCIA Y HUELLA DE CARBONO
+    // =========================================================================
+
+    function getDestino() {
+      return DESTINOS_CORDOBA.find(d => d.id === state.destinoId) || DESTINOS_CORDOBA[0];
+    }
+
+    function getProveedor(id) {
+      return PROVEEDORES.find(p => p.id === id);
+    }
+
+    function calcularDistanciaKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const toRad = deg => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const haversine = R * c;
+      const carretera = haversine * 1.22;
+      return Math.max(1.2, Math.round(carretera * 10) / 10);
+    }
+
+    function calcularMetricasBotella(botella, destino) {
+      const prov = getProveedor(botella.proveedorId);
+      const distanciaKm = calcularDistanciaKm(destino.lat, destino.lng, prov.lat, prov.lng);
+
+      // Fabricación (FEVE / ANFEVI)
+      const fabBase = botella.peso_g * (0.95 - 0.0052 * botella.calcin_pct);
+      const co2Fabricacion = botella.retornable
+        ? (fabBase / (botella.ciclos || 10)) + 25
+        : fabBase;
+
+      // Transporte en Córdoba (ISO 14083 vs Transporte Cero)
+      const co2Transporte = prov.transporteCero
+        ? 0
+        : (botella.peso_g / 1000) * distanciaKm * 0.085;
+
+      const co2Total = co2Fabricacion + co2Transporte;
+
+      // Comparativa frente a traerla desde fuera de Andalucía (650 km Euro 6)
+      const co2TransporteExterno = (botella.peso_g / 1000) * 650 * 0.085;
+      const ahorroKm0 = Math.max(0, co2TransporteExterno - co2Transporte);
+
+      return {
+        ...botella,
+        proveedor: prov,
+        distanciaKm,
+        co2Fabricacion: Math.round(co2Fabricacion * 10) / 10,
+        co2Transporte: Math.round(co2Transporte * 10) / 10,
+        co2Total: Math.round(co2Total),
+        ahorroKm0: Math.round(ahorroKm0)
+      };
+    }
+
+    function getReferenciaActual(destino) {
+      if (state.botellaActualId === "estandar_500") {
+        return {
+          ...BOTELLA_ESTANDAR_500,
+          co2Total: 500,
+          co2Fabricacion: 468,
+          co2Transporte: 32
+        };
+      }
+      const encontrada = BOTELLAS.find(b => b.id === state.botellaActualId);
+      if (!encontrada) return { ...BOTELLA_ESTANDAR_500, co2Total: 500 };
+      const m = calcularMetricasBotella(encontrada, destino);
+      return {
+        ...m,
+        nota: `Referencia elegida: ${m.proveedor.nombre} (${m.distanciaKm} km desde ${destino.municipio}).`
+      };
+    }
+
+    function calcularPorcentaje(co2Total, refCo2) {
+      if (!refCo2 || refCo2 <= 0) return 100;
+      return Math.min(100, Math.max(1, Math.round((co2Total / refCo2) * 100)));
+    }
+
+    function colorSemaforo(pct) {
+      if (pct <= 40) return { bar: "#1E4D3B", bg: "#ECF4F0", text: "#1E4D3B", border: "#B8D8C8", label: "Huella muy baja" };
+      if (pct <= 65) return { bar: "#B7791F", bg: "#FEF7E7", text: "#975A16", border: "#F1D49B", label: "Huella media" };
+      return { bar: "#B4532A", bg: "#FDF2EC", text: "#9C3F1B", border: "#F0C5B2", label: "Huella alta" };
+    }
+
+    function formatNum(n, dec = 0) {
+      return n.toLocaleString("es-ES", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    // =========================================================================
+    // 4. ILUSTRACIONES SVG REALISTAS DE BOTELLAS DE VIDRIO
+    // =========================================================================
+
+    const GLASS_PALETTES = {
+      verde_antiguo: {
+        body1: "#163526",
+        body2: "#2C5E44",
+        body3: "#0F241A",
+        highlight: "#A9D3BC",
+        cap: "#1E2923",
+        labelBg: "#F7F2E8",
+        labelLine: "#2C5E44"
+      },
+      hoja_seca: {
+        body1: "#4C4E22",
+        body2: "#7C7D36",
+        body3: "#323415",
+        highlight: "#DEDFA5",
+        cap: "#3B3726",
+        labelBg: "#FAF6EC",
+        labelLine: "#6A6B2E"
+      },
+      ambar: {
+        body1: "#6B3510",
+        body2: "#B35E1E",
+        body3: "#452008",
+        highlight: "#F4C28E",
+        cap: "#3B2414",
+        labelBg: "#FBF5EA",
+        labelLine: "#9A4E18"
+      },
+      transparente: {
+        body1: "#CBD5D0",
+        body2: "#EEF3F0",
+        body3: "#9BA8A1",
+        highlight: "#FFFFFF",
+        cap: "#8C6D46",
+        labelBg: "#FFFFFF",
+        labelLine: "#57534E"
+      }
+    };
+
+    function renderBottleSVG(botella, uid) {
+      const p = GLASS_PALETTES[botella.colorKey] || GLASS_PALETTES.verde_antiguo;
+      const gId = `g_${uid}`;
+      const sId = `s_${uid}`;
+      const isClear = botella.colorKey === "transparente";
+      const strokeColor = isClear ? "#8B9992" : p.body3;
+
+      let shapePath = "";
+      let neckCap = "";
+      let labelRect = "";
+      let shinePath = "";
+
+      switch (botella.forma) {
+        case "borgona":
+          shapePath = "M38 14 L46 14 L47 40 C48 54 62 66 63 86 L63 144 C63 149 59 152 54 152 L30 152 C25 152 21 149 21 144 L21 86 C22 66 36 54 37 40 Z";
+          neckCap = `<rect x="37" y="10" width="10" height="14" rx="2" fill="${p.cap}" />`;
+          labelRect = `<rect x="24" y="88" width="36" height="36" rx="2" fill="${p.labelBg}" fill-opacity="0.93" stroke="${p.labelLine}" stroke-opacity="0.35" stroke-width="0.8"/>`;
+          shinePath = "M28 86 C28 70 36 60 39 46 L41 46 C39 62 32 72 32 86 L32 142 L28 142 Z";
+          break;
+        case "jerezana":
+          shapePath = "M38 12 L46 12 L47 36 C47 45 58 50 60 62 L58 144 C58 149 54 152 49 152 L35 152 C30 152 26 149 26 144 L24 62 C26 50 37 45 37 36 Z";
+          neckCap = `<rect x="37" y="9" width="10" height="13" rx="2" fill="#8A3B1B" />`;
+          labelRect = `<rect x="27" y="76" width="30" height="40" rx="2" fill="${p.labelBg}" fill-opacity="0.93" stroke="${p.labelLine}" stroke-opacity="0.35" stroke-width="0.8"/>`;
+          shinePath = "M29 66 L32 66 L33 142 L30 142 Z";
+          break;
+        case "rin":
+          shapePath = "M39 10 L45 10 L46 42 C48 58 57 74 57 96 L57 145 C57 149 54 152 50 152 L34 152 C30 152 27 149 27 145 L27 96 C27 74 36 58 38 42 Z";
+          neckCap = `<rect x="38" y="8" width="8" height="13" rx="1.5" fill="${p.cap}" />`;
+          labelRect = `<rect x="29" y="94" width="26" height="34" rx="2" fill="${p.labelBg}" fill-opacity="0.94" stroke="${p.labelLine}" stroke-opacity="0.35" stroke-width="0.8"/>`;
+          shinePath = "M31 94 C31 74 38 60 40 44 L42 44 C40 62 34 76 34 94 L34 144 L31 144 Z";
+          break;
+        case "marasca":
+          shapePath = "M37 22 L47 22 L47 38 L58 46 L58 146 C58 150 55 152 51 152 L33 152 C29 152 26 150 26 146 L26 46 L37 38 Z";
+          neckCap = `<rect x="36" y="18" width="12" height="10" rx="1.5" fill="#B7791F" />`;
+          labelRect = `<rect x="29" y="64" width="26" height="50" rx="1.5" fill="${p.labelBg}" fill-opacity="0.94" stroke="#B7791F" stroke-opacity="0.45" stroke-width="0.9"/>`;
+          shinePath = "M29 49 L33 49 L33 145 L29 145 Z";
+          break;
+        case "dorica":
+          shapePath = "M38 18 L46 18 L46 40 C51 44 57 48 57 58 L57 146 C57 150 54 152 50 152 L34 152 C30 152 27 150 27 146 L27 58 C27 48 33 44 38 40 Z";
+          neckCap = `<rect x="37" y="15" width="10" height="10" rx="1.5" fill="#B7791F" />`;
+          labelRect = `<rect x="29" y="72" width="26" height="44" rx="2" fill="${p.labelBg}" fill-opacity="0.94" stroke="#1E4D3B" stroke-opacity="0.35" stroke-width="0.8"/>`;
+          shinePath = "M30 58 L34 58 L34 145 L30 145 Z";
+          break;
+        case "frasca":
+          shapePath = "M37 28 L47 28 L47 46 L62 56 L62 146 C62 150 59 152 55 152 L29 152 C25 152 22 150 22 146 L22 56 L37 46 Z";
+          neckCap = `<rect x="36" y="22" width="12" height="10" rx="2" fill="#8C6D46" />`;
+          labelRect = `<rect x="26" y="76" width="32" height="42" rx="2" fill="${p.labelBg}" fill-opacity="0.95" stroke="#B7791F" stroke-opacity="0.45" stroke-width="0.9"/>`;
+          shinePath = "M26 59 L31 59 L31 146 L26 146 Z";
+          break;
+        case "licor":
+          shapePath = "M37 16 L47 16 L47 42 C53 47 61 52 61 66 L61 144 C61 149 57 152 52 152 L32 152 C27 152 23 149 23 144 L23 66 C23 52 31 47 37 42 Z";
+          neckCap = `<rect x="36" y="12" width="12" height="12" rx="2" fill="#9C3F1B" />`;
+          labelRect = `<rect x="26" y="76" width="32" height="44" rx="2" fill="${p.labelBg}" fill-opacity="0.94" stroke="#9A4E18" stroke-opacity="0.45" stroke-width="0.9"/>`;
+          shinePath = "M27 65 L31 65 L31 143 L27 143 Z";
+          break;
+        case "bordelesa":
+        default:
+          shapePath = "M38 14 L46 14 L46 42 C52 46 60 51 60 63 L60 145 C60 149 56 152 52 152 L32 152 C28 152 24 149 24 145 L24 63 C24 51 32 46 38 42 Z";
+          neckCap = `<rect x="37" y="10" width="10" height="14" rx="1.8" fill="${p.cap}" />`;
+          labelRect = `<rect x="27" y="78" width="30" height="40" rx="2" fill="${p.labelBg}" fill-opacity="0.93" stroke="${p.labelLine}" stroke-opacity="0.35" stroke-width="0.8"/>`;
+          shinePath = "M28 64 L32 64 L32 144 L28 144 Z";
+          break;
+      }
+
+      const pesoTxt = `${botella.peso_g}g`;
+      const capTxt = botella.capacidad || "750 ml";
+
+      return `
+        <svg viewBox="0 0 84 162" class="w-full h-full max-h-36 drop-shadow-sm" aria-hidden="true">
+          <defs>
+            <linearGradient id="${gId}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="${p.body3}" />
+              <stop offset="28%" stop-color="${p.body2}" />
+              <stop offset="68%" stop-color="${p.body1}" />
+              <stop offset="100%" stop-color="${p.body3}" />
+            </linearGradient>
+            <linearGradient id="${sId}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="${p.highlight}" stop-opacity="0.65" />
+              <stop offset="100%" stop-color="${p.highlight}" stop-opacity="0.1" />
+            </linearGradient>
+          </defs>
+          <!-- Sombra base -->
+          <ellipse cx="42" cy="154" rx="20" ry="4" fill="#1C1917" fill-opacity="0.12" />
+          <!-- Cuerpo de vidrio -->
+          <path d="${shapePath}" fill="url(#${gId})" stroke="${strokeColor}" stroke-width="1.1" />
+          <!-- Reflejo de luz en vidrio -->
+          <path d="${shinePath}" fill="url(#${sId})" />
+          <!-- Cápsula -->
+          ${neckCap}
+          <!-- Etiqueta sobria de bodega -->
+          ${labelRect}
+          <text x="42" y="96" text-anchor="middle" font-family="Georgia, serif" font-size="7.5" font-weight="bold" fill="#1C1917">${pesoTxt}</text>
+          <text x="42" y="106" text-anchor="middle" font-family="sans-serif" font-size="6.2" fill="#57534E">${capTxt}</text>
+          ${botella.retornable ? `<text x="42" y="114" text-anchor="middle" font-family="sans-serif" font-size="5.5" font-weight="bold" fill="#1E4D3B">10 USOS</text>` : ""}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 5. MAPA ESQUEMÁTICO INTERACTIVO DE LA PROVINCIA DE CÓRDOBA (SVG)
+    // =========================================================================
+
+    function proyectarMapa(lat, lng) {
+      const minLng = -5.45, maxLng = -4.00;
+      const minLat = 37.18, maxLat = 38.10;
+      const x = 40 + ((lng - minLng) / (maxLng - minLng)) * 520;
+      const y = 360 - ((lat - minLat) / (maxLat - minLat)) * 320;
+      return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+    }
+
+    function renderMapaCordoba(destino) {
+      const svg = document.getElementById("mapa-cordoba-svg");
+      const destPt = proyectarMapa(destino.lat, destino.lng);
+
+      // Silueta estilizada de la zona agroalimentaria y capital de la provincia de Córdoba
+      const provinciaPath = `
+        M 155 28
+        L 295 22
+        L 425 46
+        L 495 115
+        L 548 215
+        L 528 310
+        L 442 362
+        L 320 356
+        L 220 326
+        L 128 272
+        L 58 215
+        L 78 128
+        Z
+      `;
+
+      // Líneas de conexión desde tu bodega a los 6 proveedores
+      let linesSvg = "";
+      let markersSvg = "";
+
+      PROVEEDORES.forEach(prov => {
+        const km = calcularDistanciaKm(destino.lat, destino.lng, prov.lat, prov.lng);
+        const ptBase = proyectarMapa(prov.lat, prov.lng);
+        const pt = {
+          x: ptBase.x + (prov.mapOffset?.dx || 0),
+          y: ptBase.y + (prov.mapOffset?.dy || 0)
+        };
+        const isSelected = state.filtroProveedorMapa === prov.id;
+        const strokeColor = isSelected ? "#B4532A" : (prov.transporteCero ? "#1E4D3B" : "#78716C");
+        const strokeWidth = isSelected ? 2.6 : 1.4;
+        const dash = prov.transporteCero ? "none" : "5 4";
+
+        linesSvg += `
+          <line x1="${destPt.x}" y1="${destPt.y}" x2="${pt.x}" y2="${pt.y}"
+            stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-dasharray="${dash}" stroke-opacity="${isSelected ? 0.95 : 0.45}" />
+        `;
+
+        // Etiqueta de km en punto medio si está seleccionado
+        if (isSelected) {
+          const mx = (destPt.x + pt.x) / 2;
+          const my = (destPt.y + pt.y) / 2;
+          linesSvg += `
+            <rect x="${mx - 24}" y="${my - 11}" width="48" height="18" rx="9" fill="#B4532A" />
+            <text x="${mx}" y="${my + 2}" text-anchor="middle" font-size="10" font-weight="bold" fill="#FFFFFF">${km} km</text>
+          `;
+        }
+
+        // Posición inteligente de la etiqueta para evitar solapes
+        let labelY = pt.y + 20;
+        let labelAnchor = "middle";
+        let labelX = pt.x;
+        if (prov.id === "dajano") { labelY = pt.y - 12; labelX = pt.x - 14; labelAnchor = "end"; }
+        if (prov.id === "emba_aras") { labelY = pt.y + 18; labelX = pt.x - 14; labelAnchor = "end"; }
+        if (prov.id === "berlin_montilla") { labelY = pt.y + 22; labelX = pt.x + 12; labelAnchor = "start"; }
+        if (prov.id === "berlin_rute") { labelY = pt.y + 20; labelX = pt.x + 8; labelAnchor = "start"; }
+        if (prov.id === "vidripack") { labelY = pt.y - 12; labelX = pt.x + 8; labelAnchor = "start"; }
+        if (prov.id === "jaime_criado") { labelY = pt.y - 14; }
+
+        const shortLabel = prov.id === "berlin_montilla" ? "Montilla"
+          : prov.id === "berlin_rute" ? "Rute"
+          : prov.id === "vidripack" ? "Priego"
+          : prov.id === "dajano" ? "Lucena (Dajano)"
+          : prov.id === "emba_aras" ? "Lucena (Emba)"
+          : "Córdoba Cap.";
+
+        markersSvg += `
+          <g class="cursor-pointer map-prov-node" data-prov-id="${prov.id}" role="button" tabindex="0" aria-label="Filtrar proveedor ${prov.nombre} a ${km} km">
+            ${isSelected ? `<circle cx="${pt.x}" cy="${pt.y}" r="15" fill="#B4532A" fill-opacity="0.18" />` : ""}
+            <circle cx="${pt.x}" cy="${pt.y}" r="${isSelected ? 9 : 7.5}"
+              fill="${prov.transporteCero ? "#1E4D3B" : "#78716C"}"
+              stroke="${isSelected ? "#B4532A" : "#FFFFFF"}" stroke-width="${isSelected ? 3 : 2}" />
+            <text x="${labelX}" y="${labelY}" text-anchor="${labelAnchor}" font-size="10.5" font-weight="700"
+              fill="${isSelected ? "#B4532A" : "#1C1917"}" stroke="#FAF8F4" stroke-width="3" paint-order="stroke">${shortLabel}</text>
+          </g>
+        `;
+      });
+
+      // Marcador de tu empresa (terracota destacado)
+      const destMarkerSvg = `
+        <g>
+          <circle cx="${destPt.x}" cy="${destPt.y}" r="14" fill="#B4532A" fill-opacity="0.20" />
+          <circle cx="${destPt.x}" cy="${destPt.y}" r="8" fill="#B4532A" stroke="#FFFFFF" stroke-width="2.5" />
+          <text x="${destPt.x}" y="${destPt.y - 18}" text-anchor="middle" font-size="11" font-weight="bold"
+            fill="#B4532A" stroke="#FAF8F4" stroke-width="3.5" paint-order="stroke">Tu empresa (${destino.municipio})</text>
+        </g>
+      `;
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="600" height="400" rx="14" fill="#FAF8F4" />
+        <!-- Silueta provincia de Córdoba -->
+        <path d="${provinciaPath}" fill="#EFE9DD" stroke="#D5CCBE" stroke-width="2" />
+        <!-- Río Guadalquivir esquemático -->
+        <path d="M 76 196 Q 190 154 295 116 T 488 94" fill="none" stroke="#C5D8D9" stroke-width="4" stroke-linecap="round" opacity="0.8" />
+        <text x="160" y="150" font-size="9.5" fill="#6D878A" font-style="italic" transform="rotate(-17 160 150)">Valle del Guadalquivir</text>
+        <text x="415" y="346" font-size="10" fill="#8C8375" font-family="Georgia, serif" font-style="italic">Subbética Cordobesa</text>
+        <text x="235" y="262" font-size="10" fill="#8C8375" font-family="Georgia, serif" font-style="italic">Campiña Sur</text>
+        ${linesSvg}
+        ${markersSvg}
+        ${destMarkerSvg}
+      `;
+
+      // Bind clicks en nodos del mapa
+      svg.querySelectorAll(".map-prov-node").forEach(node => {
+        const handleToggle = () => {
+          const pid = node.getAttribute("data-prov-id");
+          state.filtroProveedorMapa = (state.filtroProveedorMapa === pid) ? null : pid;
+          renderAll();
+        };
+        node.addEventListener("click", handleToggle);
+        node.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleToggle();
+          }
+        });
+      });
+
+      // Render lista lateral de proveedores
+      const listaEl = document.getElementById("mapa-lista-proveedores");
+      const provsOrdenados = [...PROVEEDORES].map(p => ({
+        ...p,
+        km: calcularDistanciaKm(destino.lat, destino.lng, p.lat, p.lng),
+        numBotellas: BOTELLAS.filter(b => b.proveedorId === p.id).length
+      })).sort((a, b) => a.km - b.km);
+
+      listaEl.innerHTML = provsOrdenados.map(p => {
+        const active = state.filtroProveedorMapa === p.id;
+        return `
+          <button type="button" data-prov-btn="${p.id}"
+            class="touch-target w-full text-left rounded-xl p-3 border transition cursor-pointer flex items-center justify-between gap-3 ${active ? "border-[#B4532A] bg-[#FDF2EC]" : "border-[#E6E0D4] bg-white hover:bg-[#FAF8F4]"}">
+            <div class="min-w-0">
+              <p class="font-bold text-sm text-[#1C1917] truncate">${p.nombre}</p>
+              <p class="text-xs text-[#57534E]">${p.localidad} · ${p.numBotellas} ${p.numBotellas === 1 ? "modelo" : "modelos"} · ${p.plazo}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="block text-sm font-bold ${p.transporteCero ? "text-[#1E4D3B]" : "text-[#57534E]"}">${p.km} km</span>
+              ${p.transporteCero
+                ? `<span class="inline-block text-[11px] font-semibold text-[#1E4D3B] bg-[#ECF4F0] px-2 py-0.5 rounded-full">Transporte Cero</span>`
+                : `<span class="inline-block text-[11px] font-medium text-[#57534E] bg-[#F3EFE8] px-2 py-0.5 rounded-full">Euro 6</span>`}
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      listaEl.querySelectorAll("[data-prov-btn]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const pid = btn.getAttribute("data-prov-btn");
+          state.filtroProveedorMapa = (state.filtroProveedorMapa === pid) ? null : pid;
+          renderAll();
+        });
+      });
+
+      document.getElementById("btn-limpiar-mapa").classList.toggle("hidden", !state.filtroProveedorMapa);
+    }
+
+    // =========================================================================
+    // 6. RENDERIZADO DEL COMPARADOR Y CATÁLOGO
+    // =========================================================================
+
+    function renderComparador(destino, refActual, botellasCalculadas) {
+      const alt = botellasCalculadas.find(b => b.id === state.botellaComparadaId) || botellasCalculadas[0];
+      state.botellaComparadaId = alt.id;
+
+      const pctAlt = calcularPorcentaje(alt.co2Total, refActual.co2Total);
+      const semAlt = colorSemaforo(pctAlt);
+
+      // Lado izquierdo: Botella actual
+      document.getElementById("comp-actual-svg").innerHTML = renderBottleSVG(refActual, "comp_act");
+      document.getElementById("comp-actual-nombre").textContent = refActual.nombre;
+      document.getElementById("comp-actual-detalle").textContent = `${refActual.peso_g} g vidrio · ${refActual.calcin_pct}% calcín reciclado · ${refActual.capacidad}`;
+      document.getElementById("comp-actual-co2").textContent = `${refActual.co2Total} g CO₂e`;
+      document.getElementById("comp-actual-pct").textContent = "100%";
+      document.getElementById("comp-actual-nota").textContent = refActual.nota || "Referencia base para el cálculo porcentual (100%).";
+
+      // Lado derecho: Alternativa seleccionada
+      document.getElementById("comp-alt-svg").innerHTML = renderBottleSVG(alt, "comp_alt");
+      document.getElementById("comp-alt-nombre").textContent = alt.nombre;
+      document.getElementById("comp-alt-proveedor").textContent = `${alt.proveedor.nombre} (${alt.proveedor.localidad} · ${alt.distanciaKm} km)`;
+      document.getElementById("comp-alt-detalle").textContent = `${alt.peso_g} g vidrio · ${alt.calcin_pct}% calcín reciclado · ${alt.colorLabel}`;
+      document.getElementById("comp-alt-co2").textContent = `${alt.co2Total} g CO₂e`;
+      document.getElementById("comp-alt-pct").textContent = `${pctAlt}%`;
+      document.getElementById("comp-alt-pct").style.color = semAlt.text;
+      document.getElementById("comp-alt-bar").style.width = `${pctAlt}%`;
+      document.getElementById("comp-alt-bar").style.backgroundColor = semAlt.bar;
+
+      document.getElementById("comp-alt-desglose").innerHTML = `
+        <span><strong>Fabricación:</strong> ${alt.co2Fabricacion} g</span>
+        <span><strong>Transporte Córdoba:</strong> ${alt.proveedor.transporteCero ? "0 g (Transporte Cero)" : alt.co2Transporte + " g"}</span>
+        <span><strong>Ahorro Km 0 vs 650 km:</strong> −${alt.ahorroKm0} g/botella</span>
+      `;
+
+      // Cálculos anuales para el empresario
+      const diffG = refActual.co2Total - alt.co2Total;
+      const diffPct = Math.round((diffG / refActual.co2Total) * 100);
+      const ahorroTonAnual = (diffG * state.volumenAnual) / 1000000;
+      const olivosEquiv = Math.max(0, Math.round((ahorroTonAnual * 1000) / 25)); // 25 kg CO₂/olivo·año
+      const kmCamionEquiv = Math.max(0, Math.round((ahorroTonAnual * 1000) / 0.85));
+      const ahorroPesoTon = ((refActual.peso_g - alt.peso_g) * state.volumenAnual) / 1000000;
+
+      const badgeHeader = document.getElementById("badge-ahorro-cabecera");
+      if (diffG > 0) {
+        badgeHeader.textContent = `Ahorras −${diffPct}% de huella (${formatNum(ahorroTonAnual, 1)} t CO₂e/año)`;
+        badgeHeader.className = "inline-flex items-center px-3.5 py-1.5 rounded-full text-sm font-bold bg-[#ECF4F0] text-[#1E4D3B] border border-[#B8D8C8]";
+      } else if (diffG === 0) {
+        badgeHeader.textContent = "Misma huella que tu botella actual";
+        badgeHeader.className = "inline-flex items-center px-3.5 py-1.5 rounded-full text-sm font-bold bg-[#FAF8F4] text-[#57534E] border border-[#E6E0D4]";
+      } else {
+        badgeHeader.textContent = `+${Math.abs(diffPct)}% más huella que tu botella actual`;
+        badgeHeader.className = "inline-flex items-center px-3.5 py-1.5 rounded-full text-sm font-bold bg-[#FDF2EC] text-[#B4532A] border border-[#F0C5B2]";
+      }
+
+      document.getElementById("impact-co2-ton").textContent = diffG >= 0
+        ? `−${formatNum(ahorroTonAnual, 2)} t CO₂e`
+        : `+${formatNum(Math.abs(ahorroTonAnual), 2)} t CO₂e`;
+      document.getElementById("impact-co2-pct").textContent = diffG >= 0
+        ? `Reducción del ${diffPct}% con ${formatNum(state.volumenAnual)} botellas/año`
+        : `Incremento del ${Math.abs(diffPct)}% respecto a tu envase actual`;
+
+      document.getElementById("impact-equiv-main").textContent = diffG > 0
+        ? `${formatNum(olivosEquiv)} olivos`
+        : "Sin ahorro neto";
+      document.getElementById("impact-equiv-sub").textContent = diffG > 0
+        ? `O evitar ${formatNum(kmCamionEquiv)} km en camión diésel al año`
+        : "Prueba una opción más ligera o con más calcín";
+
+      document.getElementById("impact-peso").textContent = ahorroPesoTon >= 0
+        ? `−${formatNum(ahorroPesoTon, 1)} toneladas`
+        : `+${formatNum(Math.abs(ahorroPesoTon), 1)} toneladas`;
+      document.getElementById("impact-peso-sub").textContent = ahorroPesoTon >= 0
+        ? "Menos vidrio a transportar y paletizar cada año"
+        : "Más peso de vidrio por campaña";
+
+      document.getElementById("impact-resumen-texto").textContent =
+        `Proveedor directo en ${alt.proveedor.localidad} (${alt.distanciaKm} km) · Entrega en ${alt.proveedor.plazo}.`;
+
+      const ctaBtn = document.getElementById("btn-cta-comparador");
+      ctaBtn.textContent = `Contactar proveedor directo (${alt.proveedor.localidad})`;
+      ctaBtn.onclick = () => abrirModalContacto(alt.id);
+    }
+
+    function renderCatalogo(destino, refActual, botellasCalculadas) {
+      // Aplicar filtros
+      const filtradas = botellasCalculadas.filter(b => {
+        const pct = calcularPorcentaje(b.co2Total, refActual.co2Total);
+        if (state.filtroCategoria !== "todas" && b.categoria !== state.filtroCategoria) return false;
+        if (state.filtroColor !== "todos" && b.colorKey !== state.filtroColor) return false;
+        if (pct > state.filtroHuellaMax) return false;
+        if (b.distanciaKm > state.filtroKmMax) return false;
+        if (state.soloTransporteCero && !b.proveedor.transporteCero) return false;
+        if (state.filtroProveedorMapa && b.proveedorId !== state.filtroProveedorMapa) return false;
+        return true;
+      });
+
+      // Ordenar
+      filtradas.sort((a, b) => {
+        if (state.orden === "co2_asc") return a.co2Total - b.co2Total;
+        if (state.orden === "co2_desc") return b.co2Total - a.co2Total;
+        if (state.orden === "km_asc") return a.distanciaKm - b.distanciaKm || a.co2Total - b.co2Total;
+        if (state.orden === "km_desc") return b.distanciaKm - a.distanciaKm;
+        return 0;
+      });
+
+      // Actualizar contador y resumen de filtros activos
+      let activos = 0;
+      const partes = [];
+      if (state.filtroCategoria !== "todas") { activos++; partes.push(`Categoría: ${state.filtroCategoria}`); }
+      if (state.filtroColor !== "todos") { activos++; partes.push(`Color filtrado`); }
+      if (state.filtroHuellaMax < 100) { activos++; partes.push(`Huella ≤ ${state.filtroHuellaMax}%`); }
+      if (state.filtroKmMax < 150) { activos++; partes.push(`Distancia ≤ ${state.filtroKmMax} km`); }
+      if (state.soloTransporteCero) { activos++; partes.push(`Solo Transporte Cero`); }
+      if (state.filtroProveedorMapa) {
+        activos++;
+        const pm = getProveedor(state.filtroProveedorMapa);
+        if (pm) partes.push(`Proveedor: ${pm.localidad}`);
+      }
+
+      const badgeMovil = document.getElementById("badge-filtros-activos");
+      badgeMovil.textContent = activos;
+      badgeMovil.classList.toggle("hidden", activos === 0);
+
+      const barActivos = document.getElementById("filtros-activos-bar");
+      barActivos.classList.toggle("hidden", activos === 0);
+      document.getElementById("filtros-resumen").textContent = `Filtros activos: ${partes.join(" · ")}`;
+
+      document.getElementById("catalogo-contador").textContent =
+        `Mostrando ${filtradas.length} de ${BOTELLAS.length} referencias en Córdoba · Desde ${destino.municipio}`;
+
+      const grid = document.getElementById("catalogo-grid");
+      const vacio = document.getElementById("catalogo-vacio");
+
+      if (filtradas.length === 0) {
+        grid.innerHTML = "";
+        vacio.classList.remove("hidden");
+        return;
+      }
+
+      vacio.classList.add("hidden");
+
+      grid.innerHTML = filtradas.map(b => {
+        const pct = calcularPorcentaje(b.co2Total, refActual.co2Total);
+        const sem = colorSemaforo(pct);
+        const esComparada = b.id === state.botellaComparadaId;
+
+        return `
+          <article class="card-surface rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition ${esComparada ? "ring-2 ring-[#1E4D3B]" : ""}">
+            <div>
+              <!-- Cabecera tarjeta: categoría + huella % -->
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#FAF8F4] border border-[#E6E0D4] text-[#57534E]">${b.categoria}</span>
+                  ${b.retornable ? `<span class="text-xs font-bold px-2.5 py-1 rounded-md bg-[#ECF4F0] text-[#1E4D3B] border border-[#B8D8C8]">Retornable 10x</span>` : ""}
+                </div>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-sm font-bold shrink-0"
+                  style="background:${sem.bg}; color:${sem.text}; border:1px solid ${sem.border};">
+                  ${pct}% huella
+                </span>
+              </div>
+
+              <!-- Visual botella + datos clave -->
+              <div class="flex items-center gap-4">
+                <div class="w-24 h-36 rounded-xl bottle-stage border border-[#E6E0D4] flex items-center justify-center shrink-0 p-1.5">
+                  ${renderBottleSVG(b, `card_${b.id}`)}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h3 class="font-serif-bodega text-base sm:text-lg font-bold text-[#1C1917] leading-snug">${b.nombre}</h3>
+                  <p class="text-sm font-semibold text-[#1E4D3B] mt-1">${b.co2Total} g CO₂e <span class="font-normal text-xs text-[#57534E]">/ botella</span></p>
+                  <div class="w-full h-2.5 bg-[#E6E0D4] rounded-full overflow-hidden mt-1.5">
+                    <div class="h-full rounded-full" style="width:${pct}%; background-color:${sem.bar};"></div>
+                  </div>
+                  <p class="text-xs text-[#57534E] mt-2">
+                    <strong>${b.peso_g} g</strong> · <strong>${b.calcin_pct}%</strong> calcín · ${b.colorLabel}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Cercanía y Transporte Cero -->
+              <div class="mt-4 pt-3 border-t border-[#E6E0D4] space-y-1.5 text-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-bold text-[#1C1917]">${b.distanciaKm} km · ${b.proveedor.localidad}</span>
+                  ${b.proveedor.transporteCero
+                    ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#ECF4F0] text-[#1E4D3B] border border-[#B8D8C8]">Transporte Cero · 0 g CO₂</span>`
+                    : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FAF8F4] text-[#57534E] border border-[#E6E0D4]">Euro 6 · ${b.co2Transporte} g CO₂</span>`
+                  }
+                </div>
+                <p class="text-xs text-[#57534E]">
+                  <strong class="text-[#1C1917]">${b.proveedor.nombre}</strong> · Entrega ${b.proveedor.plazo}
+                </p>
+                <p class="text-xs text-[#57534E] leading-relaxed">${b.proveedor.origenVidrio}.</p>
+              </div>
+            </div>
+
+            <!-- Botones táctiles >= 44px -->
+            <div class="mt-4 pt-3 border-t border-[#E6E0D4] grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="button" data-compare="${b.id}"
+                class="touch-target px-3 py-2.5 rounded-xl font-semibold text-sm border transition cursor-pointer ${esComparada ? "bg-[#ECF4F0] border-[#1E4D3B] text-[#1E4D3B]" : "bg-white border-[#D5CCBE] text-[#1C1917] hover:bg-[#FAF8F4]"}">
+                ${esComparada ? "En comparador ✓" : "Comparar cambio"}
+              </button>
+              <button type="button" data-contact="${b.id}"
+                class="touch-target px-3 py-2.5 rounded-xl font-semibold text-sm bg-[#1E4D3B] hover:bg-[#163A2C] text-white transition cursor-pointer">
+                Pedir presupuesto
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // Eventos de tarjetas
+      grid.querySelectorAll("[data-compare]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.botellaComparadaId = btn.getAttribute("data-compare");
+          renderAll();
+          document.getElementById("paso-comparador").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      grid.querySelectorAll("[data-contact]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          abrirModalContacto(btn.getAttribute("data-contact"));
+        });
+      });
+    }
+
+    // =========================================================================
+    // 7. MODAL DE CONTACTO DIRECTO CON EL PROVEEDOR
+    // =========================================================================
+
+    function abrirModalContacto(botellaId) {
+      const destino = getDestino();
+      const refActual = getReferenciaActual(destino);
+      const botella = BOTELLAS.find(b => b.id === botellaId);
+      if (!botella) return;
+
+      const m = calcularMetricasBotella(botella, destino);
+      state.modalBotellaId = botellaId;
+
+      const diffG = refActual.co2Total - m.co2Total;
+      const ahorroTon = (diffG * state.volumenAnual) / 1000000;
+      const diffPct = Math.round((diffG / refActual.co2Total) * 100);
+
+      document.getElementById("modal-titulo").textContent = `Presupuesto directo · ${m.proveedor.localidad}`;
+      document.getElementById("modal-prov-nombre").textContent = `${m.proveedor.nombre} (${m.proveedor.subtitulo})`;
+      document.getElementById("modal-prov-dir").textContent = `${m.proveedor.direccion} · A ${m.distanciaKm} km de ${destino.municipio}`;
+
+      const telLink = document.getElementById("modal-prov-tel");
+      telLink.textContent = `Tel: ${m.proveedor.telefono}`;
+      telLink.href = `tel:${m.proveedor.telefono.replace(/\s+/g, "")}`;
+
+      document.getElementById("modal-resumen-botella").textContent =
+        `${m.nombre} (${m.peso_g} g · ${m.calcin_pct}% calcín · ${m.co2Total} g CO₂e/botella)`;
+      document.getElementById("modal-resumen-volumen").textContent =
+        `Volumen estimado: ${formatNum(state.volumenAnual)} botellas/año · Destino: ${destino.nombre}`;
+      document.getElementById("modal-resumen-ahorro").textContent = diffG > 0
+        ? `Reducción estimada: −${diffPct}% (−${formatNum(ahorroTon, 2)} toneladas CO₂e/año) · ${m.proveedor.transporteCero ? "Con Transporte Cero" : "Logística local Euro 6"}`
+        : `Suministro directo en Córdoba (${m.distanciaKm} km) · Entrega en ${m.proveedor.plazo}`;
+
+      // Pre-rellenar empresa si está vacío
+      const empresaInput = document.getElementById("contacto-empresa");
+      if (!empresaInput.value.trim()) {
+        empresaInput.value = destino.nombre;
+      }
+
+      document.getElementById("form-contacto").classList.remove("hidden");
+      document.getElementById("contacto-confirmacion").classList.add("hidden");
+      document.getElementById("modal-contacto").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function cerrarModalContacto() {
+      document.getElementById("modal-contacto").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    // =========================================================================
+    // 8. RENDER GLOBAL Y EVENTOS
+    // =========================================================================
+
+    function renderAll() {
+      const destino = getDestino();
+      const refActual = getReferenciaActual(destino);
+      const botellasCalculadas = BOTELLAS.map(b => calcularMetricasBotella(b, destino));
+
+      document.getElementById("destino-info").textContent =
+        `Coordenadas: ${destino.lat.toFixed(4)}, ${destino.lng.toFixed(4)} · Distancias por carretera estimadas en Córdoba.`;
+      document.getElementById("referencia-info").textContent =
+        `Base 100% = ${refActual.co2Total} g CO₂e por botella (${refActual.peso_g} g vidrio).`;
+      document.getElementById("volumen-display").textContent =
+        `${formatNum(state.volumenAnual)} uds/año`;
+
+      // Actualizar botones de presets de volumen
+      document.querySelectorAll("#volumen-presets button").forEach(btn => {
+        const v = Number(btn.getAttribute("data-vol"));
+        btn.classList.toggle("pill-active", v === state.volumenAnual);
+      });
+
+      // Actualizar botones rápidos de ordenación y select
+      document.getElementById("select-orden").value = state.orden;
+      document.querySelectorAll("#orden-rapido button").forEach(btn => {
+        btn.classList.toggle("pill-active", btn.getAttribute("data-sort") === state.orden);
+      });
+
+      renderComparador(destino, refActual, botellasCalculadas);
+      renderMapaCordoba(destino);
+      renderCatalogo(destino, refActual, botellasCalculadas);
+    }
+
+    function resetearFiltros() {
+      state.filtroCategoria = "todas";
+      state.filtroColor = "todos";
+      state.filtroHuellaMax = 100;
+      state.filtroKmMax = 150;
+      state.soloTransporteCero = false;
+      state.filtroProveedorMapa = null;
+
+      document.getElementById("filtro-categoria").value = "todas";
+      document.getElementById("filtro-color").value = "todos";
+      document.getElementById("filtro-huella").value = 100;
+      document.getElementById("filtro-huella-val").textContent = "100%";
+      document.getElementById("filtro-km").value = 150;
+      document.getElementById("filtro-km-val").textContent = "150 km";
+      actualizarSwitchUI(false);
+
+      renderAll();
+    }
+
+    function actualizarSwitchUI(checked) {
+      const sw = document.getElementById("filtro-transporte-cero");
+      sw.setAttribute("aria-checked", String(checked));
+      sw.style.backgroundColor = checked ? "#1E4D3B" : "#BDB5A7";
+      sw.querySelector(".switch-thumb").style.transform = checked ? "translateX(20px)" : "translateX(0px)";
+    }
+
+    function init() {
+      // Poblar selector de destinos
+      const selDestino = document.getElementById("select-destino");
+      selDestino.innerHTML = DESTINOS_CORDOBA.map(d =>
+        `<option value="${d.id}">${d.nombre}</option>`
+      ).join("");
+      selDestino.value = state.destinoId;
+
+      // Poblar selector de botella actual
+      const selActual = document.getElementById("select-botella-actual");
+      selActual.innerHTML = `
+        <option value="estandar_500">Botella Tradicional Pesada (500 g CO₂e = 100%)</option>
+        ${BOTELLAS.map(b => `<option value="${b.id}">${b.nombre} (${b.peso_g} g · ${b.calcin_pct}% calcín)</option>`).join("")}
+      `;
+      selActual.value = state.botellaActualId;
+
+      // Listeners Paso 1
+      selDestino.addEventListener("change", e => {
+        state.destinoId = e.target.value;
+        document.getElementById("contacto-empresa").value = getDestino().nombre;
+        renderAll();
+      });
+
+      selActual.addEventListener("change", e => {
+        state.botellaActualId = e.target.value;
+        renderAll();
+      });
+
+      const inputVol = document.getElementById("input-volumen");
+      inputVol.addEventListener("input", e => {
+        const val = parseInt(e.target.value, 10);
+        if (!isNaN(val) && val >= 1000) {
+          state.volumenAnual = Math.min(5000000, val);
+          renderAll();
+        }
+      });
+
+      document.querySelectorAll("#volumen-presets button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.volumenAnual = Number(btn.getAttribute("data-vol"));
+          inputVol.value = state.volumenAnual;
+          renderAll();
+        });
+      });
+
+      // Listeners Ordenación
+      document.getElementById("select-orden").addEventListener("change", e => {
+        state.orden = e.target.value;
+        renderAll();
+      });
+
+      document.querySelectorAll("#orden-rapido button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.orden = btn.getAttribute("data-sort");
+          renderAll();
+        });
+      });
+
+      // Listeners Filtros
+      document.getElementById("btn-toggle-filtros").addEventListener("click", () => {
+        document.getElementById("panel-filtros").classList.toggle("hidden");
+      });
+
+      document.getElementById("filtro-categoria").addEventListener("change", e => {
+        state.filtroCategoria = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById("filtro-color").addEventListener("change", e => {
+        state.filtroColor = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById("filtro-huella").addEventListener("input", e => {
+        state.filtroHuellaMax = Number(e.target.value);
+        document.getElementById("filtro-huella-val").textContent = `${state.filtroHuellaMax}%`;
+        renderAll();
+      });
+
+      document.getElementById("filtro-km").addEventListener("input", e => {
+        state.filtroKmMax = Number(e.target.value);
+        document.getElementById("filtro-km-val").textContent = `${state.filtroKmMax} km`;
+        renderAll();
+      });
+
+      document.getElementById("filtro-transporte-cero").addEventListener("click", () => {
+        state.soloTransporteCero = !state.soloTransporteCero;
+        actualizarSwitchUI(state.soloTransporteCero);
+        renderAll();
+      });
+
+      document.getElementById("btn-reset-filtros").addEventListener("click", resetearFiltros);
+      document.getElementById("btn-vacio-reset").addEventListener("click", resetearFiltros);
+      document.getElementById("btn-limpiar-mapa").addEventListener("click", () => {
+        state.filtroProveedorMapa = null;
+        renderAll();
+      });
+
+      // Acordeón metodología
+      document.getElementById("btn-metodologia").addEventListener("click", () => {
+        const cont = document.getElementById("metodologia-contenido");
+        const icon = document.getElementById("metodologia-icono");
+        const btn = document.getElementById("btn-metodologia");
+        const open = cont.classList.toggle("hidden");
+        btn.setAttribute("aria-expanded", String(!open));
+        icon.textContent = open ? "+" : "−";
+      });
+
+      // Modal contacto
+      document.getElementById("btn-cerrar-modal").addEventListener("click", cerrarModalContacto);
+      document.getElementById("btn-nueva-consulta").addEventListener("click", cerrarModalContacto);
+      document.getElementById("modal-contacto").addEventListener("click", e => {
+        if (e.target.id === "modal-contacto") cerrarModalContacto();
+      });
+
+      document.getElementById("form-contacto").addEventListener("submit", e => {
+        e.preventDefault();
+        const destino = getDestino();
+        const refActual = getReferenciaActual(destino);
+        const botella = BOTELLAS.find(b => b.id === state.modalBotellaId);
+        if (!botella) return;
+        const m = calcularMetricasBotella(botella, destino);
+
+        const nombre = document.getElementById("contacto-nombre").value.trim();
+        const empresa = document.getElementById("contacto-empresa").value.trim();
+        const contacto = document.getElementById("contacto-tel-email").value.trim();
+        const cert = document.getElementById("contacto-certificado").checked;
+        const notas = document.getElementById("contacto-notas").value.trim();
+
+        const diffG = refActual.co2Total - m.co2Total;
+        const ahorroTon = (diffG * state.volumenAnual) / 1000000;
+
+        const texto = [
+          `SOLICITUD DE PRESUPUESTO — ECOVIDRIO CÓRDOBA`,
+          `--------------------------------------------------`,
+          `Proveedor: ${m.proveedor.nombre} (${m.proveedor.localidad})`,
+          `Modelo solicitado: ${m.nombre}`,
+          `Especificación: ${m.peso_g} g · ${m.calcin_pct}% calcín · ${m.colorLabel}`,
+          `Volumen anual estimado: ${formatNum(state.volumenAnual)} botellas`,
+          `Huella estimada: ${m.co2Total} g CO₂e/botella (${m.proveedor.transporteCero ? "Transporte Cero Km 0" : m.distanciaKm + " km Euro 6"})`,
+          diffG > 0 ? `Ahorro estimado frente a envase actual: ${formatNum(ahorroTon, 2)} t CO₂e/año` : "",
+          cert ? `Solicito: Ficha técnica y certificado de huella de carbono (FEVE / ISO 14083).` : "",
+          ``,
+          `DATOS DE CONTACTO:`,
+          `Nombre: ${nombre}`,
+          `Empresa: ${empresa}`,
+          `Teléfono / Email: ${contacto}`,
+          notas ? `Comentarios: ${notas}` : ""
+        ].filter(Boolean).join("\n");
+
+        document.getElementById("contacto-texto-generado").textContent = texto;
+
+        const telDigits = m.proveedor.telefono.replace(/[^\d]/g, "");
+        document.getElementById("btn-whatsapp-resumen").href =
+          `https://wa.me/${telDigits}?text=${encodeURIComponent(texto)}`;
+        document.getElementById("btn-email-resumen").href =
+          `mailto:${m.proveedor.email}?subject=${encodeURIComponent("Solicitud presupuesto " + m.nombre + " — " + empresa)}&body=${encodeURIComponent(texto)}`;
+
+        document.getElementById("form-contacto").classList.add("hidden");
+        document.getElementById("contacto-confirmacion").classList.remove("hidden");
+      });
+
+      document.getElementById("btn-copiar-resumen").addEventListener("click", async () => {
+        const txt = document.getElementById("contacto-texto-generado").textContent;
+        const btn = document.getElementById("btn-copiar-resumen");
+        try {
+          await navigator.clipboard.writeText(txt);
+          btn.textContent = "¡Copiado! ✓";
+          setTimeout(() => { btn.textContent = "Copiar resumen"; }, 2200);
+        } catch {
+          btn.textContent = "Selecciona y copia el texto";
+        }
+      });
+
+      renderAll();
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
